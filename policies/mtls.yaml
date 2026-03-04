@@ -1,0 +1,39 @@
+# mTLS communication policies
+# Defines which services can communicate and the certificate requirements.
+
+mtls_policies:
+  - name: gateway-to-api
+    source: api-gateway
+    destination: api-service
+    allowed: true
+    require_client_cert: true
+    min_key_size: 256
+    max_cert_lifetime_days: 90
+    allowed_sans:
+      - api-gateway
+      - api-gateway.local
+      - api-gateway.ztforge.internal
+
+  - name: api-to-database
+    source: api-service
+    destination: database-proxy
+    allowed: true
+    require_client_cert: true
+    min_key_size: 256
+    max_cert_lifetime_days: 30
+    allowed_sans:
+      - api-service
+      - api-service.local
+
+  - name: api-to-cache
+    source: api-service
+    destination: cache-service
+    allowed: true
+    require_client_cert: true
+    min_key_size: 256
+    max_cert_lifetime_days: 90
+
+  - name: deny-gateway-to-db
+    source: api-gateway
+    destination: database-proxy
+    allowed: false

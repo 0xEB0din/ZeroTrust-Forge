@@ -1,0 +1,67 @@
+# Network micro-segmentation configuration
+# Defines network segments and traffic flow rules between them.
+
+segments:
+  - name: dmz
+    cidr: "10.0.1.0/24"
+    vlan_id: 100
+    environment: production
+    classification: public
+    tags: ["internet-facing", "load-balancer"]
+
+  - name: app-tier
+    cidr: "10.0.2.0/24"
+    vlan_id: 200
+    environment: production
+    classification: internal
+    tags: ["application", "api"]
+
+  - name: data-tier
+    cidr: "10.0.3.0/24"
+    vlan_id: 300
+    environment: production
+    classification: confidential
+    tags: ["database", "storage"]
+
+  - name: management
+    cidr: "10.0.10.0/24"
+    vlan_id: 999
+    environment: production
+    classification: restricted
+    tags: ["admin", "monitoring", "bastion"]
+
+# Traffic flow rules (default-deny applies to unlisted flows)
+segment_rules:
+  - name: dmz-to-app
+    source: dmz
+    destination: app-tier
+    ports: [443, 8443]
+    protocols: ["tcp"]
+    priority: 10
+
+  - name: app-to-data
+    source: app-tier
+    destination: data-tier
+    ports: [5432, 6379, 27017]
+    protocols: ["tcp"]
+    priority: 10
+
+  - name: management-to-all
+    source: management
+    destination: app-tier
+    ports: [22, 443]
+    protocols: ["tcp"]
+    priority: 5
+
+  - name: management-to-data
+    source: management
+    destination: data-tier
+    ports: [22, 5432]
+    protocols: ["tcp"]
+    priority: 5
+
+  - name: deny-data-to-dmz
+    source: data-tier
+    destination: dmz
+    deny: true
+    priority: 1

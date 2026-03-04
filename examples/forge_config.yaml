@@ -1,0 +1,31 @@
+# ZeroTrust-Forge configuration example
+# Copy this to forge.yaml and adjust for your environment.
+
+policy_dir: "policies"
+log_level: "INFO"
+environment: "production"
+trust_score_threshold: 0.7
+session_timeout_minutes: 30
+
+tls:
+  enforce_mtls: true
+  min_tls_version: "1.3"
+  allowed_cipher_suites:
+    - "TLS_AES_256_GCM_SHA384"
+    - "TLS_CHACHA20_POLY1305_SHA256"
+
+monitoring:
+  enabled: true
+  anomaly_threshold: 0.85
+  baseline_window_hours: 168
+  alert_cooldown_seconds: 300
+  export_format: "json"
+
+segmentation:
+  default_deny: true
+  max_segment_size: 254
+  enable_east_west_filtering: true
+  allowed_protocols:
+    - "tcp"
+    - "udp"
+    - "icmp"

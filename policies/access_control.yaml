@@ -1,0 +1,49 @@
+# Access control policies for ZeroTrust-Forge
+# These define who can access what, under which conditions.
+
+policies:
+  - name: public-health-check
+    resource: "health/*"
+    roles: []
+    groups: []
+    actions: ["read"]
+    auth_strength: 0
+    priority: 10
+
+  - name: api-read-internal
+    resource: "api/*"
+    roles: ["engineer", "analyst", "operator"]
+    groups: ["engineering", "operations"]
+    actions: ["read"]
+    auth_strength: 2
+    same_segment: false
+    priority: 50
+
+  - name: api-write-engineering
+    resource: "api/*"
+    roles: ["engineer", "lead"]
+    groups: ["engineering"]
+    actions: ["read", "write"]
+    auth_strength: 3
+    same_segment: false
+    priority: 40
+
+  - name: admin-panel-restricted
+    resource: "admin/*"
+    roles: ["admin", "security-admin"]
+    groups: ["platform-admins"]
+    actions: ["read", "write", "execute", "admin"]
+    auth_strength: 4
+    same_segment: true
+    max_age: 1800
+    priority: 20
+
+  - name: secrets-vault
+    resource: "vault/*"
+    roles: ["security-admin"]
+    groups: ["security"]
+    actions: ["read"]
+    auth_strength: 4
+    same_segment: true
+    max_age: 900
+    priority: 10
